@@ -1,5 +1,6 @@
 package com.dev.security.config;
 
+import lombok.RequiredArgsConstructor;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.context.annotation.Bean;
 import org.springframework.security.authentication.AuthenticationManager;
@@ -10,24 +11,26 @@ import org.springframework.security.config.annotation.web.configuration.EnableWe
 import org.springframework.security.config.Customizer;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
+import org.springframework.security.web.authentication.UsernamePasswordAuthenticationFilter;
 
 import javax.naming.AuthenticationException;
 
 @Configuration
 @EnableWebSecurity
+@RequiredArgsConstructor
 public class SecurityConfig {
+
+	private final JwtFilter jwtFilter;
 
 	@Bean
 	public SecurityFilterChain securityFilterChain(HttpSecurity httpSecurity) {
-		httpSecurity
+		return httpSecurity
 			.csrf(csrf -> csrf.disable())
 			.authorizeHttpRequests(auth -> auth
 			.requestMatchers("/users", "/login").permitAll()
 			.requestMatchers("/admin").hasRole("ADMIN")
 			.anyRequest().authenticated())
-			.httpBasic(Customizer.withDefaults());
-
-		return httpSecurity.build();
+			.addFilterBefore(jwtFilter, UsernamePasswordAuthenticationFilter.class).build();
 	}
 
 	@Bean
